@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 
 import { AppModule } from './app.module.js';
+import type { Env } from './config/env.schema.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -9,9 +11,10 @@ async function bootstrap() {
     new NodeAdapter(),
   );
 
-  app.enableCors();
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  const port = config.get('API_PORT', { infer: true });
 
-  const port = Number(process.env.API_PORT ?? 3000);
+  app.enableCors();
 
   await app.listen(port, '0.0.0.0');
 }
